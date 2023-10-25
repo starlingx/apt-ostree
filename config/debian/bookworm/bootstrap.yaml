@@ -59,6 +59,7 @@ mmdebstrap:
     - python3-pbr
     - python3-gi
     - python3-click
+    - python3-systemd
     - bdebstrap
     - gobject-introspection
     - gir1.2-ostree-1.0
