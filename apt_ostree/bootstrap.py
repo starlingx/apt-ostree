@@ -38,7 +38,7 @@ class Bootstrap:
             self.logging.error("bootstrap.yaml does not exist.")
             sys.exit(1)
         else:
-            self.loging.info("Found configuration file bootstrap.yaml.")
+            self.logging.info("Found configuration file bootstrap.yaml.")
 
         with self.console.status(
                 f"Setting up workspace for {self.state.branch}."):
@@ -81,13 +81,12 @@ class Bootstrap:
 
     def create_ostree(self, rootdir):
         """Create an ostree branch from a rootfs."""
-        with self.console.status(f"Creating ostree from {rootdir}."):
-            self.logging.info("Setting up /usr/lib/ostree-boot")
-            self.setup_boot(rootdir,
-                            rootdir.joinpath("boot"),
-                            rootdir.joinpath("usr/lib/ostree-boot"))
-            self.create_tmpfile_dir(rootdir)
-            self.convert_to_ostree(rootdir)
+        self.logging.info("Setting up /usr/lib/ostree-boot")
+        self.setup_boot(rootdir,
+                        rootdir.joinpath("boot"),
+                        rootdir.joinpath("usr/lib/ostree-boot"))
+        self.create_tmpfile_dir(rootdir)
+        self.convert_to_ostree(rootdir)
 
     def convert_to_ostree(self, rootdir):
         """Convert rootfs to ostree."""

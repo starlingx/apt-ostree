@@ -180,7 +180,7 @@ class Ostree:
                     options,
                     None)
                 if check:
-                    self.looging.info(
+                    self.logging.info(
                         f"Successfully added {self.state.remote}.")
             except GLib.GError as e:
                 self.logging.warning(f"Failed to add remote: {e}")
