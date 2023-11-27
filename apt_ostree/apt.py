@@ -69,9 +69,14 @@ class Apt:
 
     def apt_upgrade(self, rootfs):
         """Run apt-get upgrade."""
+        env = os.environ.copy()
+        env["DEBIAN_FRONTEND"] = "noninteractive"
         r = run_sandbox_command(
-            ["apt-get", "upgrade"],
-            rootfs)
+                ["apt-get", "upgrade", "-y"],
+                rootfs,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE
+            )
         if r.returncode != 0:
             self.logging.error("Failed to run apt-get upgrade.")
         return r
