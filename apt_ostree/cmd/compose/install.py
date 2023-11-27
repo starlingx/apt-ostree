@@ -22,13 +22,18 @@ from apt_ostree.packages import Packages
 @pass_state_context
 @branch_option
 @repo_option
+@click.option(
+    "--feed",
+    help="Debian package feed",
+    nargs=1)
 @packages_option
 def install(state,
             branch,
             repo,
+            feed,
             packages):
     try:
-        Packages(state).install(packages)
+        Packages(state).install(packages, feed)
     except KeyboardInterrupt:
         click.secho("\n" + ("Exiting at your request."))
         sys.exit(130)

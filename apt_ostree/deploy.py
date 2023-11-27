@@ -10,11 +10,14 @@ import os
 import shutil
 import subprocess
 import sys
+import textwrap
 
 from rich.console import Console
 
 from apt_ostree.ostree import Ostree
 from apt_ostree import utils
+
+APT_CONF = "etc/apt/sources.list.d/apt-ostree.list"
 
 
 class Deploy:
@@ -29,7 +32,7 @@ class Deploy:
         self.workdir.mkdir(parents=True, exist_ok=True)
         self.rootfs = None
 
-    def prestaging(self, rootfs):
+    def prestaging(self, rootfs, feed):
         """Pre stage steps."""
         if not rootfs.exists():
             self.logging.error("rootfs not found: {rootfs}")
@@ -67,6 +70,15 @@ class Deploy:
                     self.logging.error("Failed to populate /var,")
                     self.logging.error(f"Error code: {r.returncode}")
                     sys.exit(1)
+            if feed:
+                self.logging.info("Configuring temporary package feed.")
+                self.apt_conf = rootfs.joinpath(APT_CONF)
+                feed = feed.replace('"', '')
+                self.apt_conf.write_text(
+                    textwrap.dedent(f"""\
+                    deb [trusted=yes] {feed}
+                    """
+                                    ))
 
     def poststaging(self, rootfs):
         """Post staging steps."""
@@ -88,6 +100,9 @@ class Deploy:
             if rootfs.joinpath("var"):
                 os.unlink("var", dir_fd=fd)
                 os.mkdir("var", dir_fd=fd, mode=0o755)
+        apt_conf = rootfs.joinpath(APT_CONF)
+        if apt_conf.exists():
+            apt_conf.unlink()
 
     def cleanup(self, rootfs):
         """Remove workspace directores to save space."""

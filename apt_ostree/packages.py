@@ -24,7 +24,7 @@ class Packages:
         self.ostree = Ostree(self.state)
         self.deploy = Deploy(self.state)
 
-    def install(self, packages):
+    def install(self, packages, feed):
         """Use apt to install Debian packages."""
         deps = set()
         predeps = set()
@@ -36,7 +36,7 @@ class Packages:
             sys.exit(1)
 
         # Step 0 - Run the prestaging steps.
-        self.deploy.prestaging(rootfs)
+        self.deploy.prestaging(rootfs, feed)
 
         # Step 1 - Update the package cache in the deployment.
         self.apt.apt_update(rootfs)
@@ -84,7 +84,7 @@ class Packages:
         # Step 7 - Cleanup
         self.deploy.cleanup(rootfs)
 
-    def upgrade(self):
+    def upgrade(self, feed):
         """Use apt to install Debian packages."""
         rootfs = self.deploy.get_sysroot()
         if not rootfs.exists():
@@ -92,7 +92,7 @@ class Packages:
             sys.exit(1)
 
         # Step 0 - Setup prestaging.
-        self.deploy.prestaging(rootfs)
+        self.deploy.prestaging(rootfs, feed)
 
         # Step 1 - Update the package cache.
         self.apt.apt_update(rootfs)

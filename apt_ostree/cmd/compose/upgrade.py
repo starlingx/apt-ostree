@@ -20,12 +20,17 @@ from apt_ostree.packages import Packages
     help="Updgrade Debian packages in a target for a OSTree repository.")
 @pass_state_context
 @branch_option
+@click.option(
+    "--feed",
+    help="Debian package feed",
+    nargs=1)
 @repo_option
 def upgrade(state,
             branch,
+            feed,
             repo):
     try:
-        Packages(state).upgrade()
+        Packages(state).upgrade(feed)
     except KeyboardInterrupt:
         click.secho("\n" + ("Exiting at your request."))
         sys.exit(130)
