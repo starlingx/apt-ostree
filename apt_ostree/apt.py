@@ -34,12 +34,12 @@ class Apt:
 
     def apt_update(self, rootfs):
         """Run apt-get update."""
-        self.logging.info("Running apt-update")
+        self.logging.info("Running apt-update.")
         r = run_sandbox_command(
-            ["apt-get", "update", "-y"],
-            rootfs,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE)
+                ["apt-get", "update", "-y"],
+                rootfs,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE)
         if r.returncode != 0:
             self.logging.error("Failed to run apt-get update.")
         return r
@@ -50,12 +50,7 @@ class Apt:
         env["DEBIAN_FRONTEND"] = "noninteractive"
         for package in packages:
             version = self.get_version(cache, package)
-            pkg = self.apt_package(cache, package)
-            if not pkg.is_installed:
-                self.logging.info(f"Installing {package} ({version}).")
-            else:
-                self.logging.info(
-                    f"Skipping {package} ({version}), already installed.")
+            self.logging.info(f"Installing/Upgrading {package} ({version}).")
             cmd = ["apt-get", "-y", "install", package]
             r = run_sandbox_command(cmd, rootfs, env=env,
                                     stdout=subprocess.PIPE,
@@ -92,12 +87,12 @@ class Apt:
         return r
 
     def check_valid_packages(self, cache, packages):
-        """Check for existing non-installed package"""
+        """Check for existing package."""
         pkgs = []
         for package in packages:
             if package in cache:
                 pkg = self.apt_package(cache, package)
-                if not pkg.is_installed:
+                if pkg:
                     pkgs.append(package)
         return pkgs
 

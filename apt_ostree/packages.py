@@ -30,7 +30,6 @@ class Packages:
         predeps = set()
         all_deps = set()
 
-        branch = self.ostree.get_branch()
         rootfs = self.deploy.get_sysroot()
         if not rootfs.exists():
             self.logging.error("Unable to determine rootfs: {rootfs}")
@@ -72,7 +71,8 @@ class Packages:
         self.deploy.poststaging(rootfs)
 
         # Step 6 - Ostree commit.
-        self.logging.info(f"Commiting to {branch}")
+        self.logging.info(
+            f"Commiting to {self.ostree.get_branch()}. Please wait.")
         self.ostree.ostree_commit(
             root=str(rootfs),
             branch=self.ostree.get_branch(),
@@ -134,7 +134,7 @@ class Packages:
 
         # Step 6 - Commit to the repo
         self.logging.info(
-            f"Commiting to {self.ostree.get_branch()}. Please wait")
+            f"Commiting to {self.ostree.get_branch()}. Please wait.")
         self.ostree.ostree_commit(
             root=str(rootfs),
             branch=self.ostree.get_branch(),
@@ -175,7 +175,7 @@ class Packages:
 
         # Step 6 - Ostree commit.
         self.logging.info(
-            f"Commiting to {self.ostree.get_branch()}. Please wait")
+            f"Commiting to {self.ostree.get_branch()}. Please wait.")
 
         self.ostree.ostree_commit(
             root=str(rootfs),

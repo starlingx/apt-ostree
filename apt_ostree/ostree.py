@@ -58,7 +58,10 @@ class Ostree:
                       parent=None,
                       msg=None):
         """Commit rootfs to ostree repository."""
-        cmd = ["ostree", "commit"]
+        cmd = ["ostree",
+               "commit",
+               "skip-if-unchanged"
+               ]
         if repo:
             cmd += [f"--repo={repo}"]
         if subject:
@@ -70,7 +73,7 @@ class Ostree:
             cmd += [f"--branch={branch}"]
         if parent:
             cmd += [f"--parent={parent}"]
-        cmd += [str(root)]
+        cmd += [f"--tree=dir={str(root)}"]
         r = run_command(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if r.returncode != 0:
             self.logging.error("Failed to commit to tree.")

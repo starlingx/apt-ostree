@@ -5,10 +5,13 @@ SPDX-License-Identifier: Apache-2.0
 
 """
 
+import logging
 import os
 import subprocess
 
-import click
+from apt_ostree import exceptions
+
+LOG = logging.getLogger(__name__)
 
 
 def run_command(cmd,
@@ -34,10 +37,14 @@ def run_command(cmd,
             check=check,
         )
     except FileNotFoundError:
-        click.secho(f"{cmd[0]} not found in PATH.")
+        msg = "%s is not found in $PATH" % cmd[0]
+        LOG.error(msg)
+        raise exceptions.CommandError(msg)
     except subprocess.CalledProcessError as e:
-        click.secho(f"Failed to run command: {e}")
-        raise
+        msg = "Shell execution error: %s, Output: %s" \
+            % (e.returncode, e.stderr.decode("utf-8"))
+        LOG.error(msg)
+        raise exceptions.CommandError(msg)
 
 
 def run_sandbox_command(

@@ -35,16 +35,19 @@ class Deploy:
             self.logging.error("rootfs not found: {rootfs}")
             sys.exit(1)
 
+        self.logging.info("Running prestaging steps.")
         with self.console.status("Running prestaging steps."):
             fd = os.open(rootfs,  os.O_DIRECTORY)
             # Ensure that we correct permissions
             os.chown(rootfs, 0, 0)
             if not rootfs.joinpath("etc").exists():
+                self.logging.info("Converting /usr/etc -> /etc.")
                 os.symlink("usr/etc", "etc", dir_fd=fd)
                 os.chown(rootfs.joinpath("usr/etc"), 0, 0)
             if rootfs.joinpath("usr/rootdirs/var/lib/dpkg").exists():
                 # /var is suppose to hold the state of the running
                 # system.
+                self.logging.info("Configuring package manager.")
                 os.rmdir("var", dir_fd=fd)
                 os.symlink("usr/rootdirs/var", "var", dir_fd=fd)
 
@@ -74,11 +77,13 @@ class Deploy:
         self.logging.info("Running post deploy steps.")
         fd = os.open(rootfs, os.O_DIRECTORY)
         if os.path.exists(rootfs.joinpath("etc")):
+            self.logging.info("Converting /etc -> /usr/etc.")
             os.unlink("etc", dir_fd=fd)
         os.chown(rootfs.joinpath("usr/etc"), 0, 0)
         if rootfs.joinpath("usr/rootdirs/var/lib/dpkg").exists():
             # /var is stateless so remove everything that
             # might be lying around.
+            self.logging.info("Configuring package manager.")
             os.chown(rootfs.joinpath("usr/rootdirs/var"), 0, 0)
             if rootfs.joinpath("var"):
                 os.unlink("var", dir_fd=fd)
@@ -86,7 +91,8 @@ class Deploy:
 
     def cleanup(self, rootfs):
         """Remove workspace directores to save space."""
-        with self.console.status("Cleaning up."):
+        self.logging.info("Cleaning up.")
+        if rootfs.exists():
             shutil.rmtree(rootfs)
 
     def get_sysroot(self, branch=None):
@@ -94,6 +100,7 @@ class Deploy:
         if branch is None:
             branch = self.ostree.get_branch()
         rev = self.ostree.ostree_ref(branch)
+        self.logging.info(f"Checking out {rev[:10]} from {branch}.")
         with self.console.status(f"Checking out {rev[:10]}..."):
             self.workdir = self.workdir.joinpath(branch)
             self.workdir.mkdir(parents=True, exist_ok=True)
