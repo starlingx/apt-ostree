@@ -99,7 +99,7 @@ class Packages:
         cache = self.apt.cache(rootfs)
 
         # Step 2 - Check for updates.
-        self.console.print(
+        self.logging.info(
             "Checking for upgradable packages."
         )
         # Fake upgrading so we can determine the packages
@@ -133,9 +133,8 @@ class Packages:
         self.deploy.poststaging(rootfs)
 
         # Step 6 - Commit to the repo
-        self.console.print(
-            f"Commiting to {self.ostree.get_branch()}. Please wait",
-            highlight=False)
+        self.logging.info(
+            f"Commiting to {self.ostree.get_branch()}. Please wait")
         self.ostree.ostree_commit(
             root=str(rootfs),
             branch=self.ostree.get_branch(),
@@ -175,9 +174,8 @@ class Packages:
         self.deploy.poststaging(rootfs)
 
         # Step 6 - Ostree commit.
-        self.console.print(
-            f"Commiting to {self.ostree.get_branch()}. Please wait",
-            highlight=False)
+        self.logging.info(
+            f"Commiting to {self.ostree.get_branch()}. Please wait")
 
         self.ostree.ostree_commit(
             root=str(rootfs),

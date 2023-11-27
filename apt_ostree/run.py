@@ -28,18 +28,17 @@ class RunCommand:
 
         mounts = None
         if mount_points:
-            self.console.print("Loading configuration.")
+            self.logging.info("Loading configuration.")
             with open(mount_points, "r") as f:
                 mounts = yaml.safe_load(f)
 
         if pre_exec:
-            self.console.print(f"Executing pre-command: {pre_exec}",
-                               highlight=False)
+            self.logging.info(f"Executing pre-command: {pre_exec}")
             cmd = ["systemd-nspawn", "-q", "-D", rootfs]
             cmd += pre_exec.split()
             r = utils.run_command(cmd)
             if r.returncode != 0:
-                self.console.print("Sucessfully executed pre-command")
+                self.logging.info("Sucessfully executed pre-command")
 
         # Run the systemd-nspawn command.
         cmd = ["systemd-nspawn", "-q"]

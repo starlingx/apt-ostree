@@ -37,7 +37,7 @@ class Ostree:
 
         try:
             repo.create(mode)
-            self.console.print("Sucessfully initialized ostree repository.")
+            self.logging.info("Sucessfully initialized ostree repository.")
         except GLib.GError as e:
             self.logging.error(f"Failed to create repo: {e}")
             sys.exit(1)

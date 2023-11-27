@@ -25,7 +25,7 @@ def setup_log(debug=False):
         '[%(levelname)s] %(message)s'))
     rootLogger.addHandler(journald_handler)
 
-    console = Console(highlight=False)
+    console = Console(color_system=None)
 
     rich_handler = RichHandler(show_path=False,
                                show_time=False,

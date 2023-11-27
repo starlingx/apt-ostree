@@ -140,8 +140,7 @@ class Repo:
             self.logging.error("Failed to disable package feed.")
             sys.exit(1)
         self.logging.info(
-            f"Successfully disabled  \"{self.state.sources}\".",
-            highlight=False)
+            f"Successfully disabled  \"{self.state.sources}\".")
         self.deploy.poststaging(rootfs)
 
         self.logging.info(f"Committing to {branch} to repo.")
@@ -177,7 +176,7 @@ class Repo:
             self.logging.error("Failed to add package feed.")
             sys.exit(1)
         self.logging.info(
-            f"Successfully added \"{self.state.sources}\".", highlight=False)
+            f"Successfully added \"{self.state.sources}\".")
         self.deploy.poststaging(rootfs)
 
         self.logging.info(f"Committing to {branch} to repo.")

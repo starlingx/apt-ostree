@@ -49,9 +49,8 @@ class Compose:
             sys.exit(1)
 
         # Copy the existing branch from one repository to another.
-        self.console.print(
-            f"Pulling from {self.state.branch} to {export_dir}.",
-            highlight=False)
+        self.logging.info(
+            f"Pulling from {self.state.branch} to {export_dir}.")
         self.ostree.ostree_pull(export_dir)
 
     def restore(self, import_dir):
@@ -62,9 +61,8 @@ class Compose:
             sys.exit(1)
 
         # Copy the existing branch from one repository to another.
-        self.console.print(
-            f"Pulling from {self.state.branch} to {import_dir}.",
-            highlight=False)
+        self.logging.info(
+            f"Pulling from {self.state.branch} to {import_dir}.")
         self.ostree.ostree_pull(import_dir)
 
     def enablerepo(self):
