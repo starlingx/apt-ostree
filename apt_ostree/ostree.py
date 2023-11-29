@@ -60,7 +60,7 @@ class Ostree:
         """Commit rootfs to ostree repository."""
         cmd = ["ostree",
                "commit",
-               "skip-if-unchanged"
+               "--skip-if-unchanged"
                ]
         if repo:
             cmd += [f"--repo={repo}"]
