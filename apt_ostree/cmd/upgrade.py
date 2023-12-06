@@ -10,6 +10,7 @@ import sys
 
 import click
 
+from apt_ostree.cmd.options import gpg_key_option
 from apt_ostree.cmd import pass_state_context
 from apt_ostree.packages import Packages
 
@@ -17,7 +18,8 @@ from apt_ostree.packages import Packages
 @click.command(
     help="Upgrade Debian packages.")
 @pass_state_context
-def upgrade(state):
+@gpg_key_option
+def upgrade(state, gpg_key):
     try:
         Packages(state).upgrade()
     except KeyboardInterrupt:

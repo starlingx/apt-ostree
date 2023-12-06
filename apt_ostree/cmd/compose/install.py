@@ -11,6 +11,7 @@ import sys
 import click
 
 from apt_ostree.cmd.options import branch_option
+from apt_ostree.cmd.options import gpg_key_option
 from apt_ostree.cmd.options import packages_option
 from apt_ostree.cmd.options import repo_option
 from apt_ostree.cmd import pass_state_context
@@ -26,11 +27,13 @@ from apt_ostree.packages import Packages
     "--feed",
     help="Debian package feed",
     nargs=1)
+@gpg_key_option
 @packages_option
 def install(state,
             branch,
             repo,
             feed,
+            gpg_key,
             packages):
     try:
         Packages(state).install(packages, feed)

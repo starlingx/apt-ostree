@@ -6,6 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 """
 
 import logging
+import os
 import subprocess
 import sys
 
@@ -73,6 +74,11 @@ class Ostree:
             cmd += [f"--branch={branch}"]
         if parent:
             cmd += [f"--parent={parent}"]
+        if self.state.gpg_key:
+            # Ensure the password prompt is displayed if the gpg key is
+            # password protected.
+            os.environ["GPG_TTY"] = os.ttyname(sys.stdin.fileno())
+            cmd += [f"--gpg-sign={self.state.gpg_key}"]
         cmd += [f"--tree=dir={str(root)}"]
         r = run_command(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if r.returncode != 0:

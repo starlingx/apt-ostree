@@ -45,6 +45,19 @@ def workspace_option(f):
 """compose options"""
 
 
+def gpg_key_option(f):
+    def callback(ctxt, param, value):
+        state = ctxt.ensure_object(State)
+        state.gpg_key = value
+        return value
+    return click.option(
+        "--gpg-key",
+        help="GPG Key-id to sign with",
+        nargs=1,
+        callback=callback
+    )(f)
+
+
 def repo_option(f):
     """ostree repo path option"""
     def callback(ctxt, param, value):

@@ -11,6 +11,7 @@ import sys
 import click
 
 from apt_ostree.cmd.options import branch_option
+from apt_ostree.cmd.options import gpg_key_option
 from apt_ostree.cmd.options import repo_option
 from apt_ostree.cmd import pass_state_context
 from apt_ostree.compose import Compose
@@ -24,9 +25,11 @@ from apt_ostree.compose import Compose
     help="Commit with a specific parent",
 )
 @branch_option
+@gpg_key_option
 def commit(state,
            repo,
            parent,
+           gpg_key,
            branch):
     try:
         Compose(state).commit(

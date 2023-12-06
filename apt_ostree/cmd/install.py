@@ -10,6 +10,7 @@ import sys
 
 import click
 
+from apt_ostree.cmd.options import gpg_key_option
 from apt_ostree.cmd.options import packages_option
 from apt_ostree.cmd import pass_state_context
 from apt_ostree.packages import Packages
@@ -19,6 +20,7 @@ from apt_ostree.packages import Packages
     help="Install Debian package.")
 @pass_state_context
 @packages_option
+@gpg_key_option
 def install(state, packages):
     try:
         Packages(state).install(packages)

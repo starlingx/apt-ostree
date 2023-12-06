@@ -14,6 +14,7 @@ class State:
         self.repo = None
         self.branch = None
         self.feed = None
+        self.gpg_key = None
 
 
 # pass state between command and apt-ostree sub-commands

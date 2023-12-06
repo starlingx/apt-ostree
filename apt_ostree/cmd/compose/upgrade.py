@@ -11,6 +11,7 @@ import sys
 import click
 
 from apt_ostree.cmd.options import branch_option
+from apt_ostree.cmd.options import gpg_key_option
 from apt_ostree.cmd.options import repo_option
 from apt_ostree.cmd import pass_state_context
 from apt_ostree.packages import Packages
@@ -25,9 +26,11 @@ from apt_ostree.packages import Packages
     help="Debian package feed",
     nargs=1)
 @repo_option
+@gpg_key_option
 def upgrade(state,
             branch,
             feed,
+            gpg_key,
             repo):
     try:
         Packages(state).upgrade(feed)
