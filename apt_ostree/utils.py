@@ -63,6 +63,7 @@ def run_sandbox_command(
         "--dev", "/dev",
         "--dir", "/run",
         "--bind", "/tmp", "/tmp",
+        "--bind", f"{rootfs}/boot", "/boot",
         "--bind", f"{rootfs}/usr", "/usr",
         "--bind", f"{rootfs}/etc", "/etc",
         "--bind", f"{rootfs}/var", "/var",
