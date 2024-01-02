@@ -9,3 +9,4 @@ rules:
 ignore: |
   .zuul.yaml
   config/debian/bookworm/image/image.yaml
+  config/debian/trixie/image/image.yaml

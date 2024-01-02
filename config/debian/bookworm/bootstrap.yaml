@@ -6,8 +6,12 @@
 ---
 mmdebstrap:
   suite: bookworm
-  architectures: [amd64]
-  components: [main, contrib, non-free, non-free-firmware]
+  architectures: amd64
+  components:
+    - main
+    - contrib
+    - non-free
+    - non-free-firmware
 
   # Customizations that happen before bootstrapping.
   setup-hooks:
@@ -60,7 +64,7 @@ mmdebstrap:
     - python3-gi
     - python3-click
     - python3-systemd
-    - bdebstrap
+    - mmdebstrap
     - gobject-introspection
     - gir1.2-ostree-1.0
     - software-properties-common

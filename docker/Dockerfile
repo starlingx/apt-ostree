@@ -6,7 +6,7 @@ FROM debian:bullseye
 
 RUN apt-get update && \
     apt-get install -y \
-	bdebstrap \
+    mmdebstrap \
 	debos \
 	ostree \
 	python3 \

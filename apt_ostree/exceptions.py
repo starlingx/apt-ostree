@@ -17,6 +17,11 @@ class AptError(Exception):
         return self.message or ""
 
 
+class ConfigError(AptError):
+    """Configuration file error."""
+    pass
+
+
 class CommandError(AptError):
     """Command execution error."""
     pass
