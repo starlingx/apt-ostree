@@ -51,6 +51,12 @@ class Ostree:
             check=True
         )
 
+    def ostree_rollback(self, commit):
+        """Reset an ostree branch."""
+        return run_command(
+            ["ostree", "reset", f"--repo={self.state.repo}", self.state.branch,
+             commit], check=True)
+
     def ostree_commit(self,
                       root=None,
                       repo=None,

@@ -41,6 +41,11 @@ class Compose:
         self.logging.info(f"Found ostree repository: {self.state.repo}")
         self.ostree.init()
 
+    def rollback(self, commit):
+        """Rolling back to a previous commit."""
+        self.logging.info(f"Rollback back to {commit}.")
+        self.ostree.ostree_rollback(commit)
+
     def backup(self, export_dir):
         """Export branch to a new ostree repo."""
         export_dir = pathlib.Path(export_dir)
