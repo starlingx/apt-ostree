@@ -10,11 +10,13 @@ import logging
 import os
 import shutil
 import sys
+import yaml
 
 import apt
 from rich.console import Console
 
 from apt_ostree.constants import excluded_packages
+from apt_ostree import exceptions
 from apt_ostree.ostree import Ostree
 from apt_ostree.utils import run_command
 
@@ -52,18 +54,87 @@ class Bootstrap:
                 self.logging.info("Found working directory from "
                                   "previous run...removing.")
                 shutil.rmtree(workdir)
-            workdir.mkdir(parents=True, exist_ok=True)
-            rootfs.mkdir(parents=True, exist_ok=True)
 
-        self.logging.info("Running bdebstrap, please wait.")
-        verbosity = "-q"
+        shutil.copytree(self.state.base, workdir)
+
+        cfg = workdir.joinpath("bootstrap.yaml")
+        if not cfg.exists():
+            msg = "Unable to find bootstrap.yaml in %s." % workdir
+            raise exceptions.ConfigError(msg)
+        with open(cfg, "r") as f:
+            try:
+                config = yaml.safe_load(f)
+            except yaml.YAMLError as exc:
+                if hasattr(exc, 'problem_mark'):
+                    mark = exc.problem_mark
+                    line = mark.line+1
+                    col = mark.column+1
+                    msg = \
+                        f"Error in bootstrap.yaml at ({line}:{col})"
+                    raise exceptions.ConError(msg)
+                msg = f"Failed to parse bootstrap yaml {exc}"
+                raise exceptions.ConfigError(msg)
+
+        config = config.get("mmdebstrap", None)
+        if config is None:
+            msg = \
+                "Error reading bootstrap.yaml. Mmdebstrap section missing."
+            raise exceptions.ConfigError(msg)
+        if not shutil.which("mmdebstrap"):
+            raise exceptions.CommandError(
+                "Command not found: mmdebstrap.")
+
+        cmd = ["mmdebstrap"]
         if self.state.debug:
-            verbosity = "-v"
-        run_command(
-            ["bdebstrap", "-c", "bootstrap.yaml", verbosity,
-             "--force", "--name", str(self.state.branch),
-             "--target", str(rootfs),
-             "--output", str(workdir)], cwd=self.state.base)
+            cmd += ["--debug"]
+        else:
+            cmd += ["-v"]
+
+        # Doesnt create a "/dev"
+        cmd += ["--mode=unshare"]
+
+        # If the suite is not specified then it will use the
+        # current running Debian version.
+        suite = config.get("suite")
+        if suite:
+            cmd += [suite]
+
+        # If the architecture is not specified it will use the
+        # same as the host.
+        architecture = config.get("architectures", None)
+        if architecture:
+            cmd += [f"--architectures={architecture}"]
+
+        # Add additional archive pockets.
+        components = config.get("components", None)
+        if components is None:
+            raise exceptions.ConfigError(
+                "Unable to determine package archive components.")
+        cmd += [f"--components={','.join(components)}"]
+
+        # Generate the target rootfs
+        rootfs = workdir.joinpath("rootfs")
+        cmd += [str(rootfs)]
+
+        # Include additional Debian packages
+        packages = config.get("packages", None)
+        if packages:
+            cmd += [f"--include={','.join(packages)}"]
+
+        # Run addtional scripts or copy addtional files into
+        # target.
+        setup_hooks = config.get("setup-hooks", None)
+        if setup_hooks:
+            cmd += [f"--setup-hook={hook}" for hook in setup_hooks]
+        extract_hooks = config.get("extract-hook", None)
+        if extract_hooks:
+            cmd += [f"--extract-hook={hook}" for hook in extract_hooks]
+        customize_hooks = config.get("customize-hooks", None)
+        if customize_hooks:
+            cmd += [f"--customize-hook={hook}" for hook in customize_hooks]
+
+        self.logging.info("Running mmdebstrap.")
+        run_command(cmd, cwd=workdir)
 
         self.ostree.init()
         self.logging.info(f"Found ostree branch: {self.state.branch}")
@@ -97,11 +168,6 @@ class Bootstrap:
 
         with self.console.status(f"Converting {rootdir} to ostree."):
             dir_perm = 0o755
-
-            # Emptying /dev
-            self.logging.info("Emptying /dev.")
-            shutil.rmtree(rootdir.joinpath("dev"))
-            os.mkdir(rootdir.joinpath("dev"), dir_perm)
 
             # Copying /var
             self.sanitize_usr_symlinks(rootdir)

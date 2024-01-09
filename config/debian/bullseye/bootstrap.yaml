@@ -6,8 +6,12 @@
 ---
 mmdebstrap:
   suite: bullseye
-  architectures: [amd64]
-  components: [main, contrib, non-free]
+  architectures: amd64
+  components:
+    - main
+    - contrib
+    - non-free
+    - non-free-firmware
   vairant: minbase
 
   setup-hooks:
