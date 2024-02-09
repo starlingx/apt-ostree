@@ -21,7 +21,7 @@ from apt_ostree.packages import Packages
 @pass_state_context
 @packages_option
 @gpg_key_option
-def install(state, packages):
+def install(state, packages, gpg_key):
     try:
         Packages(state).install(packages)
     except KeyboardInterrupt:

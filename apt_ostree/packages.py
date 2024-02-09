@@ -24,7 +24,7 @@ class Packages:
         self.ostree = Ostree(self.state)
         self.deploy = Deploy(self.state)
 
-    def install(self, packages, feed):
+    def install(self, packages, feed=None):
         """Use apt to install Debian packages."""
         deps = set()
         predeps = set()

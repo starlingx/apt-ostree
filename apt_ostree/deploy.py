@@ -32,7 +32,7 @@ class Deploy:
         self.workdir.mkdir(parents=True, exist_ok=True)
         self.rootfs = None
 
-    def prestaging(self, rootfs, feed):
+    def prestaging(self, rootfs, feed=None):
         """Pre stage steps."""
         if not rootfs.exists():
             self.logging.error("rootfs not found: {rootfs}")
