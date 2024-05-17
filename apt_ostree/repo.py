@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -65,21 +65,33 @@ class Repo:
                 )
 
     def add(self):
-        """Add Debian package(s) to repository."""
+        """Add Debian package(s) to a component."""
+        config = self.repo.joinpath("conf/distributions")
+        component = self.state.component or self.state.origin
+
+        utils.check_and_append_component(config, component)
+
         for pkg in self.state.packages:
-            self.logging.info(f"Adding {pkg}.")
+            self.logging.info(
+                f"Adding {pkg} to component {component}.")
             r = utils.run_command(
-                ["reprepro", "-b", str(self.repo), "includedeb",
-                 self.state.release, pkg])
+                ["reprepro", "-b", str(self.repo), "-C", component,
+                 "includedeb", self.state.release, pkg])
             if r.returncode == 0:
-                self.logging.info(f"Successfully added {pkg}\n")
+                self.logging.info(
+                    f"Successfully added {pkg} to component {component}\n")
             else:
-                self.logging.error(f"Failed to add {pkg}\n")
+                self.logging.error(
+                    f"Failed to add {pkg} to component {component}\n")
 
     def show(self):
         """Display a table of packages in the archive."""
+        component = self.state.component or self.state.origin
+
         r = utils.run_command(
-            ["reprepro", "-b", str(self.repo), "list", self.state.release],
+            ["reprepro", "-b", str(self.repo),
+             "-C", component,
+             "list", self.state.release],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             check=False,
@@ -107,17 +119,21 @@ class Repo:
             self.console.print(table)
 
     def remove(self):
-        """Remove a Debian package from an archive."""
+        """Remove a Debian package from a component."""
+        component = self.state.component or self.state.origin
+
         for pkg in self.state.packages:
             self.logging.info(f"Removing {pkg}.")
             r = utils.run_command(
-                ["reprepro", "-b", str(self.repo), "remove",
-                 self.state.release, pkg],
+                ["reprepro", "-b", str(self.repo), "-C", component,
+                 "remove", self.state.release, pkg],
                 check=True)
             if r.returncode == 0:
-                self.logging.info(f"Successfully removed {pkg}\n")
+                self.logging.info(
+                    f"Successfully removed {pkg} from component {component}\n")
             else:
-                self.logging.error(f"Failed to remove {pkg}\n")
+                self.logging.error(
+                    f"Failed to remove {pkg} from component {component}\n")
 
     def disable_repo(self):
         """Disable Debian feed via apt-add-repository."""

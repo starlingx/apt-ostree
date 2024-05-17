@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -18,7 +18,7 @@ from apt_ostree.cmd import pass_state_context
 from apt_ostree.repo import Repo
 
 
-@click.command(help="Create a Debian package repsoitory.")
+@click.command(help="Create a Debian package repository.")
 @pass_state_context
 @feed_option
 @release_option

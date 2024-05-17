@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -85,3 +85,18 @@ def run_sandbox_command(
         check=check,
         env=env,
     )
+
+
+def check_and_append_component(config_path, component):
+    with open(config_path, 'r') as file:
+        lines = file.readlines()
+
+    for i, line in enumerate(lines):
+        if line.startswith("Components:"):
+            components = line.split()[1:]
+            if component not in components:
+                lines[i] = line.strip() + f" {component}\n"
+            break
+
+    with open(config_path, 'w') as file:
+        file.writelines(lines)

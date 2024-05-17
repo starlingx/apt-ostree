@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -9,6 +9,7 @@ import sys
 
 import click
 
+from apt_ostree.cmd.options import component_option
 from apt_ostree.cmd.options import feed_option
 from apt_ostree.cmd.options import packages_option
 from apt_ostree.cmd.options import release_option
@@ -20,8 +21,9 @@ from apt_ostree.repo import Repo
 @pass_state_context
 @feed_option
 @release_option
+@component_option
 @packages_option
-def add(state, feed, release, packages):
+def add(state, feed, release, component, packages):
     try:
         Repo(state).add()
     except KeyboardInterrupt:

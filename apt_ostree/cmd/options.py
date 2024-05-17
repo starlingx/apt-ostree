@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -156,6 +156,21 @@ def release_option(f):
         required=True,
         callback=callback,
         type=click.Choice(["bookworm", "bullseye"]),
+    )(f)
+
+
+def component_option(f):
+    """Component option"""
+    def callback(ctxt, param, value):
+        state = ctxt.ensure_object(State)
+        state.component = value
+        return value
+    return click.option(
+        "--component",
+        help="Component release version (e.g. 24.03.1)",
+        nargs=1,
+        required=True,
+        callback=callback
     )(f)
 
 

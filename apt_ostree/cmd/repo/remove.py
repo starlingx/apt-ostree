@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -10,6 +10,7 @@ import sys
 
 import click
 
+from apt_ostree.cmd.options import component_option
 from apt_ostree.cmd.options import feed_option
 from apt_ostree.cmd.options import packages_option
 from apt_ostree.cmd.options import release_option
@@ -17,12 +18,13 @@ from apt_ostree.cmd import pass_state_context
 from apt_ostree.repo import Repo
 
 
-@click.command(help="Remove debian package(s) from reposiotry.")
+@click.command(help="Remove debian package(s) from repository.")
 @pass_state_context
 @feed_option
 @release_option
+@component_option
 @packages_option
-def remove(state, feed, release, packages):
+def remove(state, feed, release, component, packages):
     try:
         Repo(state).remove()
     except KeyboardInterrupt:
