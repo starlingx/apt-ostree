@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -24,7 +24,7 @@ class Packages:
         self.ostree = Ostree(self.state)
         self.deploy = Deploy(self.state)
 
-    def install(self, packages, feed=None):
+    def install(self, packages, feed=None, component=None):
         """Use apt to install Debian packages."""
         deps = set()
         predeps = set()
@@ -36,7 +36,7 @@ class Packages:
             sys.exit(1)
 
         # Step 0 - Run the prestaging steps.
-        self.deploy.prestaging(rootfs, feed)
+        self.deploy.prestaging(rootfs, feed, component)
 
         # Step 1 - Update the package cache in the deployment.
         self.apt.apt_update(rootfs)

@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2024 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -32,7 +32,7 @@ class Deploy:
         self.workdir.mkdir(parents=True, exist_ok=True)
         self.rootfs = None
 
-    def prestaging(self, rootfs, feed=None):
+    def prestaging(self, rootfs, feed=None, component=None):
         """Pre stage steps."""
         if not rootfs.exists():
             self.logging.error("rootfs not found: {rootfs}")
@@ -74,11 +74,15 @@ class Deploy:
                 self.logging.info("Configuring temporary package feed.")
                 self.apt_conf = rootfs.joinpath(APT_CONF)
                 feed = feed.replace('"', '')
-                self.apt_conf.write_text(
-                    textwrap.dedent(f"""\
-                    deb [trusted=yes] {feed}
-                    """
-                                    ))
+
+                conf_repo_line = f"deb [trusted=yes] {feed}"
+                if component:
+                    self.logging.info(
+                        f"Configuring temp package component: {component}")
+                    component = component.replace('"', '')
+                    conf_repo_line = f"deb [trusted=yes] {feed} . {component}"
+
+                self.apt_conf.write_text(textwrap.dedent(conf_repo_line))
 
     def poststaging(self, rootfs):
         """Post staging steps."""
