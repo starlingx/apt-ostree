@@ -94,6 +94,8 @@ class Apt:
     def check_valid_packages(self, cache, packages):
         """Check for existing package."""
         pkgs = []
+        packages = [pack for item in packages for pack in item.split()]
+
         for package in packages:
             if package in cache:
                 pkg = self.apt_package(cache, package)
