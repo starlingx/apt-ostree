@@ -80,6 +80,7 @@ class Packages:
             subject="New packages",
             msg=commit,
         )
+        self.ostree.ostree_summary_update(self.state.repo)
 
         # Step 7 - Cleanup
         self.deploy.cleanup(rootfs)
@@ -142,6 +143,7 @@ class Packages:
             subject="Package Upgrade",
             msg=commit,
         )
+        self.ostree.ostree_summary_update(self.state.repo)
 
         # Step 7 - Cleanup
         self.deploy.cleanup(rootfs)
@@ -184,6 +186,7 @@ class Packages:
             subject="Uninstall packages",
             msg=commit,
         )
+        self.ostree.ostree_summary_update(self.state.repo)
 
         # Step 7 - Cleanup
         self.deploy.cleanup(rootfs)

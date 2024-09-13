@@ -46,6 +46,8 @@ class Compose:
         self.logging.info(f"Rollback back to {commit}.")
         self.ostree.ostree_rollback(commit)
 
+        self.ostree.ostree_summary_update()
+
     def backup(self, export_dir):
         """Export branch to a new ostree repo."""
         export_dir = pathlib.Path(export_dir)
@@ -58,6 +60,8 @@ class Compose:
             f"Pulling from {self.state.branch} to {export_dir}.")
         self.ostree.ostree_pull(export_dir)
 
+        self.ostree.ostree_summary_update(export_dir)
+
     def restore(self, import_dir):
         """Import a branch into a repostiory."""
         import_dir = pathlib.Path(import_dir)
@@ -69,6 +73,8 @@ class Compose:
         self.logging.info(
             f"Pulling from {self.state.branch} to {import_dir}.")
         self.ostree.ostree_pull(import_dir)
+
+        self.ostree.ostree_summary_update(import_dir)
 
     def enablerepo(self):
         """Enable Debian package feed."""
@@ -112,6 +118,7 @@ class Compose:
 
         self.logging.info(f"Successfully commited {self.state.branch}"
                           f"({rev[:10]}) from {parent}.")
+        self.ostree.ostree_summary_update(self.state.repo)
         self.logging.info("Cleaning up.")
         try:
             shutil.rmtree(self.rootfs)

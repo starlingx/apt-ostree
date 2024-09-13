@@ -169,6 +169,8 @@ class Repo:
         )
         if r.returncode != 0:
             self.logging.error("Failed to commit to repository.")
+        else:
+            self.ostree.ostree_summary_update(self.state.repo)
         self.deploy.cleanup(str(rootfs))
 
     def add_repo(self):
@@ -205,4 +207,6 @@ class Repo:
         )
         if r.returncode != 0:
             self.logging.error("Failed to commit to repository")
+        else:
+            self.ostree.ostree_summary_update(self.state.repo)
         self.deploy.cleanup(str(rootfs))

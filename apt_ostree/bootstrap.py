@@ -148,7 +148,10 @@ class Bootstrap:
         if r.returncode != 0:
             self.logging.info(f"Failed to commit {self.state.branch} to "
                               f"{self.state.repo}.")
-        self.logging.info(f"Commited {self.state.repo} to {self.state.repo}.")
+        else:
+            self.logging.info(f"Commited {self.state.branch} to "
+                              f"{self.state.repo}.")
+            self.ostree.ostree_summary_update(self.state.repo)
 
     def create_ostree(self, rootdir):
         """Create an ostree branch from a rootfs."""

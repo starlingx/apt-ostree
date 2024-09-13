@@ -193,6 +193,14 @@ class Ostree:
 
             return refspec
 
+    def ostree_summary_update(self, repo=None):
+        """Update the summary"""
+        if not repo:
+            repo = self.state.repo
+        return run_command(
+            ["ostree", "summary", "-u", f"--repo={repo}"],
+            check=True)
+
     def remotes_list(self):
         """Fetch list of remote hosts."""
         try:

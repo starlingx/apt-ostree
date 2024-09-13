@@ -120,6 +120,7 @@ class Rebase:
                 subject=subject,
                 msg=commit
             )
+            self.ostree.ostree_summary_update(self.state.repo)
 
             self.deploy.cleanup(rootfs)
 
@@ -130,8 +131,9 @@ class Rebase:
             if refs != "origin"]
 
     def _fetch(self, remote, branch):
-        """Wrapper around ostree fertch."""
+        """Wrapper around ostree fetch."""
         self.ostree.fetch(remote, branch)
+        self.ostree.ostree_summary_update()
 
     def get_current_packages(self, branch, ref):
         """Steps to prepare the systeem before a rebase."""
