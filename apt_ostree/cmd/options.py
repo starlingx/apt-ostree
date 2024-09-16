@@ -249,7 +249,7 @@ def packages_option(f):
         "packages",
         nargs=-1,
         callback=callback,
-        required=True,
+        required=False,
     )(f)
 
 
