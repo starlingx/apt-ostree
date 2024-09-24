@@ -119,21 +119,35 @@ class Repo:
             self.console.print(table)
 
     def remove(self):
-        """Remove a Debian package from a component."""
+        """Remove Debian packages or a component."""
+
         component = self.state.component or self.state.origin
 
-        for pkg in self.state.packages:
-            self.logging.info(f"Removing {pkg}.")
-            r = utils.run_command(
-                ["reprepro", "-b", str(self.repo), "-C", component,
-                 "remove", self.state.release, pkg],
-                check=True)
-            if r.returncode == 0:
-                self.logging.info(
-                    f"Successfully removed {pkg} from component {component}\n")
+        if self.state.packages:
+            # delete package by package
+            for pkg in self.state.packages:
+                self.logging.info(f"Removing {pkg}.")
+                r = utils.run_command(
+                    ["reprepro", "-b", str(self.repo), "-C", component,
+                     "remove", self.state.release, pkg],
+                    check=True)
+                if r.returncode == 0:
+                    self.logging.info(
+                        f"Removed {pkg} from component {component}\n")
+                else:
+                    self.logging.error(
+                        f"Failed to remove {pkg} from component {component}\n")
+        else:
+            # delete the entire component
+            config = self.repo.joinpath("conf/distributions")
+
+            if utils.remove_component_from_config(config, component):
+                utils.run_command(
+                    ["reprepro", "-b", str(self.repo), "clearvanished"],
+                    check=True)
+                self.logging.info(f"Removed component {component}\n")
             else:
-                self.logging.error(
-                    f"Failed to remove {pkg} from component {component}\n")
+                self.logging.error(f"Failed to remove component {component}\n")
 
     def disable_repo(self):
         """Disable Debian feed via apt-add-repository."""

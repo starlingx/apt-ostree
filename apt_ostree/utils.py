@@ -100,3 +100,39 @@ def check_and_append_component(config_path, component):
 
     with open(config_path, 'w') as file:
         file.writelines(lines)
+
+
+def remove_component_from_config(config_path, component):
+    try:
+        with open(config_path, 'r') as file:
+            lines = file.readlines()
+    except FileNotFoundError:
+        msg = "The file %s does not exist." % config_path
+        LOG.error(msg)
+        return False
+
+    updated_lines = []
+    component_found = False
+    for line in lines:
+        if line.startswith("Components:"):
+            components = line.split()[1:]
+            if component in components:
+                components.remove(component)
+                component_found = True
+
+                updated_line = "Components: " + " ".join(components) + "\n"
+                updated_lines.append(updated_line)
+        else:
+            updated_lines.append(line)
+
+    if not component_found:
+        msg = "Component %s not found in the configuration." % component
+        LOG.error(msg)
+        return False
+
+    with open(config_path, 'w') as file:
+        file.writelines(updated_lines)
+
+    LOG.info("Component %s removed from %s successfully"
+             % (component, config_path))
+    return True
