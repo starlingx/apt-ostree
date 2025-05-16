@@ -14,6 +14,33 @@ from apt_ostree import exceptions
 LOG = logging.getLogger(__name__)
 
 
+def parse_subprocess_result(result):
+    """Extracting info from subprocess.run() output for logging"""
+
+    msg = "Results:\n"
+
+    try:
+        # If RC == 0, no need to log it
+        if result.returncode:
+            msg += f"==> RETURN_CODE: {result.returncode} \n"
+    except Exception:
+        pass
+
+    try:
+        if result.stdout:
+            msg += f"==> STDOUT: \n {result.stdout.decode('utf-8')} \n"
+    except Exception:
+        pass
+
+    try:
+        if result.stderr:
+            msg += f"==> STDERR: \n {result.stderr.decode('utf-8')} \n"
+    except Exception:
+        pass
+
+    return msg
+
+
 def run_command(cmd,
                 debug=False,
                 stdin=None,
@@ -27,7 +54,7 @@ def run_command(cmd,
     if env:
         _env.update(env)
     try:
-        return subprocess.run(
+        subprocess_result = subprocess.run(
             cmd,
             stdin=stdin,
             stdout=stdout,
@@ -36,13 +63,19 @@ def run_command(cmd,
             cwd=cwd,
             check=check,
         )
+
+        msg = parse_subprocess_result(subprocess_result)
+        LOG.info(msg)
+
+        return subprocess_result
+
     except FileNotFoundError:
         msg = "%s is not found in $PATH" % cmd[0]
         LOG.error(msg)
         raise exceptions.CommandError(msg)
+
     except subprocess.CalledProcessError as e:
-        msg = "Shell execution error: %s, Output: %s" \
-            % (e.returncode, e.stderr.decode("utf-8"))
+        msg = "SHELL EXECUTION ERROR:\n" + parse_subprocess_result(e)
         LOG.error(msg)
         raise exceptions.CommandError(msg)
 
