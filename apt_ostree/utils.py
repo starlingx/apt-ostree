@@ -14,6 +14,11 @@ from apt_ostree import exceptions
 LOG = logging.getLogger(__name__)
 
 
+def is_pre_bootstrap():
+    """Return True if the system is in pre-bootstrap state."""
+    return not os.path.exists('/etc/platform/.initial_config_complete')
+
+
 def parse_subprocess_result(result):
     """Extracting info from subprocess.run() output for logging"""
 
@@ -101,6 +106,14 @@ def run_sandbox_command(
         "--bind", f"{rootfs}/usr", "/usr",
         "--bind", f"{rootfs}/etc", "/etc",
         "--bind", f"{rootfs}/var", "/var",
+    ]
+
+    if is_pre_bootstrap():
+        cmd += [
+            "--bind", "/var/www/pages/updates", "/var/www/pages/updates"
+        ]
+
+    cmd += [
         "--symlink", "/usr/lib", "/lib",
         "--symlink", "/usr/lib64", "/lib64",
         "--symlink", "/usr/bin", "/bin",
