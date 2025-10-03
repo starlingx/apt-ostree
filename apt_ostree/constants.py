@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023 Wind River Systems, Inc.
+Copyright (c) 2023-2025 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -18,3 +18,8 @@ excluded_packages = [
     "polkitd",
     "debconf"
 ]
+
+# STX constants
+STX_CONFIG_COMPLETE_FLAG = "/etc/platform/.initial_config_complete"
+STX_BUILD_INFO_FILE = "/etc/build.info"
+STX_KEYWORDS = ["stx", "starlingx", "wrcp"]
