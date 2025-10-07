@@ -299,7 +299,6 @@ mmdebstrap:
     - puppet-module-cristifalcas-etcd
     - puppet-module-keystone
     - puppet-module-horizon
-    - puppet-ldap
     - puppet-lvm
     - puppet-network
     - puppet-module-openstacklib
