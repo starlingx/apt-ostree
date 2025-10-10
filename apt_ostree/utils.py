@@ -1,5 +1,5 @@
 """
-Copyright (c) 2023-2024 Wind River Systems, Inc.
+Copyright (c) 2023-2025 Wind River Systems, Inc.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -118,6 +118,8 @@ def run_sandbox_command(
         "--symlink", "/usr/lib64", "/lib64",
         "--symlink", "/usr/bin", "/bin",
         "--symlink", "/usr/sbin", "/sbin",
+        "--dir", "/var/rootdirs/scratch",
+        "--symlink", "/var/rootdirs/scratch", "/scratch",
         "--share-net",
         "--die-with-parent",
         "--chdir", "/",
