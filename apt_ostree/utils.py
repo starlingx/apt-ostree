@@ -9,14 +9,44 @@ import logging
 import os
 import subprocess
 
+from apt_ostree import constants
 from apt_ostree import exceptions
 
 LOG = logging.getLogger(__name__)
 
 
-def is_pre_bootstrap():
-    """Return True if the system is in pre-bootstrap state."""
-    return not os.path.exists('/etc/platform/.initial_config_complete')
+def is_stx_system():
+    """Return True if running in a host running StarlingX"""
+
+    try:
+        if not os.path.exists(constants.STX_BUILD_INFO_FILE):
+            return False
+
+        with open(constants.STX_BUILD_INFO_FILE, 'r') as file:
+            build_info_content = file.read()
+
+        for keyword in constants.STX_KEYWORDS:
+            if keyword in build_info_content.lower():
+                return True
+
+        return False
+
+    except Exception:
+        msg = "Failed to determine if apt-ostree " \
+              "is running on a StarlingX host"
+        LOG.error(msg)
+        raise
+
+
+def is_pre_stx_bootstrap():
+    """Return True if in STX system pre-bootstrap
+
+    Check if apt-ostree is running inside a StarlingX system
+    and STX bootstrap has not been executed yet.
+    """
+
+    return is_stx_system() and \
+        not os.path.exists(constants.STX_CONFIG_COMPLETE_FLAG)
 
 
 def parse_subprocess_result(result):
@@ -106,14 +136,6 @@ def run_sandbox_command(
         "--bind", f"{rootfs}/usr", "/usr",
         "--bind", f"{rootfs}/etc", "/etc",
         "--bind", f"{rootfs}/var", "/var",
-    ]
-
-    if is_pre_bootstrap():
-        cmd += [
-            "--bind", "/var/www/pages/updates", "/var/www/pages/updates"
-        ]
-
-    cmd += [
         "--symlink", "/usr/lib", "/lib",
         "--symlink", "/usr/lib64", "/lib64",
         "--symlink", "/usr/bin", "/bin",
@@ -124,6 +146,10 @@ def run_sandbox_command(
         "--die-with-parent",
         "--chdir", "/",
     ]
+
+    if is_pre_stx_bootstrap():
+        cmd += ["--bind", "/var/www/pages/updates", "/var/www/pages/updates"]
+
     cmd += args
 
     return run_command(
