@@ -424,7 +424,6 @@ mmdebstrap:
     - python3-openstackclient
     - python3-openstacksdk
     - python3-osc-lib
-    - python3-pankoclient
     - python3-wsme
 
     # rabbitmq-server
