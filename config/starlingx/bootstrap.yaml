@@ -318,7 +318,6 @@ mmdebstrap:
     - puppet-manifests
     - puppet-mtce
     - puppet-nfv
-    - puppet-patching
     - puppet-smapi
     - puppet-sshd
     - puppet-sysinv
@@ -431,12 +430,6 @@ mmdebstrap:
 
     # stx-portieris-helm
     - stx-portieris-helm
-
-    # cgcs-patch
-    - cgcs-patch-agent
-    - cgcs-patch-controller
-    - cgcs-patch
-    - python3-cgcs-patch
 
     # enable-dev-patch (not used in deployment)
     # - enable-dev-patch
